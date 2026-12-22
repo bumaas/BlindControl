@@ -22,26 +22,12 @@ git submodule update --init                       # einmalig: .style (Regelwerk)
 C:/php/php -l BlindController/module.php          # Syntaxprüfung (auch GroupMaster und die Dateien unter tests/)
 C:/php/php php-cs-fixer.phar fix --config=.style/.php-cs-fixer.php --dry-run --diff --allow-risky=yes
 C:/php/php tests/check_locale.php                 # Übersetzungs-Vollständigkeit, Exit-Code 1 bei Lücken
-C:/php/php tests/check-level-conversion.php       # Umrechnung Profilwerte/Prozent, Exit-Code 1 bei Fehlern
-C:/php/php tests/check-archiv-belegt.php         # Helligkeit bei gesperrtem Archiv (Monatsverdichtung)
-C:/php/php tests/check-form-hints.php            # Skalenhinweise und Temperaturschwellen im Formular
-C:/php/php tests/check-value-ranges.php          # Wertebereiche: Formulargrenzen = Modulprüfung, Status 243
-C:/php/php tests/check-status-recovery.php       # Meldung „Konfiguration ist gültig" nach Fehlerstatus
-C:/php/php tests/check-debug-schedule.php        # Debug-Zeile zum Wochenplan (Kurzfassung statt Ereignis-JSON)
-C:/php/php tests/check-weekly-schedule.php       # Auf-/Abzeit aus dem Wochenplan (Fixtures: echte IPS_GetEvent-Mitschnitte)
-C:/php/php tests/check-readme-languages.php      # README.md und README.en.md: Sprachverweis, gleiche Eigenschaften/Funktionen/Überschriften
+for t in tests/check-*.php; do C:/php/php "$t" || exit 1; done   # alle Regressionstests, wie in der CI
 ```
 
-Die CI (`.github/workflows/check.yml`, PHP 8.4, Checkout mit Submodulen) fährt diese Schritte:
-`php -l` auf beide `module.php` und `tests/check_locale.php`, `tests/harness.php`,
-`tests/check-level-conversion.php`; Code-Stil mit php-cs-fixer gegen das Regelwerk im Submodul
-`.style` (`--dry-run`); JSON-Validität aller `*.json` außer `tests/stubs`; `check_locale.php`;
-danach jede `tests/check-*.php` (derzeit `check-level-conversion.php`, `check-archiv-belegt.php`,
-`check-form-hints.php`, `check-value-ranges.php`, `check-status-recovery.php`, `check-debug-schedule.php`,
-`check-weekly-schedule.php`, `check-readme.php`, `check-readme-languages.php`). Bis auf die beiden README-Prüfungen sind es Regressionstests gegen den offiziellen
-Kernel-Stub (`tests/stubs`, über `tests/harness.php`) — lokal also dasselbe vor dem Commit
-laufen lassen. Zuletzt die statischen MCP-Regeln über die Action `bumaas/symcon-mcp-check@v1`
-(privates Repo, für eigene Repos freigegeben); sie scheitert nur an Fehlern, Warnungen sind offene Punkte.
+Die CI (`.github/workflows/check.yml`) fährt dasselbe; lokal vor dem Commit laufen lassen. Die Tests laufen
+gegen den offiziellen Kernel-Stub (`tests/stubs`, über `tests/harness.php`). Die MCP-Regeln
+(`bumaas/symcon-mcp-check@v1`, privates Repo) scheitern nur an Fehlern, Warnungen sind offene Punkte.
 
 Geänderte Bibliothek per `MC_ReloadModule` mit Ordnername `BlindControl` neu einlesen;
 eingebettetes PHP ≠ CLI-PHP — beides siehe globale CLAUDE.md.
